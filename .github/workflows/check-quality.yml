@@ -1,0 +1,47 @@
+name: check lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (scripts, pages, workflows)
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ShellCheck
+        run: shellcheck --severity=warning ./*.sh scripts/*.sh
+
+      - name: JavaScript syntax
+        run: find assets/js scripts tests -name '*.js' -o -name '*.mjs' | while read -r file; do node --check "$file" || exit 1; done
+
+      - name: Scripts are executable in git
+        run: |
+          bad=$(git ls-files -s '*.sh' | awk '$1 != "100755" {print $4}')
+          if [[ -n "$bad" ]]; then
+            for f in $bad; do echo "::error file=$f::not executable in git: git update-index --chmod=+x $f"; done
+            exit 1
+          fi
+
+      - name: No file over 5 MB
+        run: |
+          big=$(git ls-files -z | xargs -0 du -k | awk '$1 > 5120 {print $2}')
+          if [[ -n "$big" ]]; then echo "::error::over 5 MB: $big"; exit 1; fi
+
+      - name: Actions are pinned to a commit hash
+        run: |
+          bad=$(grep -rnE '^\s*(- )?uses:\s' .github | grep -vE 'uses:\s+\./' | grep -vE '@[0-9a-f]{40}( |$)' || true)
+          if [[ -n "$bad" ]]; then echo "::error::pin to a full commit hash: $bad"; exit 1; fi
+
+      - name: Workflow files are valid YAML
+        run: python3 -c "import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" .github/workflows/*.yml .github/actions/*/action.yml .github/dependabot.yml
