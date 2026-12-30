@@ -2,18 +2,12 @@
 
 Leia antes de mexer: [arquitetura](docs/architecture.md), [práticas](docs/practices.md), [testes](docs/testing.md) e [decisões](docs/adr/README.md).
 
-- Node 24 e `pnpm install`. Build só com `./build.sh` (sem Gradle). Depois de mexer: `pnpm check` e `./build.sh test`. Com o celular ligado e o GRKit na tela: `./build.sh e2e`. O emulador roda no GitHub Actions, não no PC.
-- Nada de JavaScript no repositório, nem em script ou configuração. `assets/js/` é gerado e ignorado pelo git.
-- Função nova leva teste unitário e, se der, de ponta a ponta em `scripts/e2e.ts`.
-- `src/`: Java puro com sensores, GPS, áudio, alarme e serviço de viagem. `web/core`: ponte, matemática pura, desenho. `web/tools`: uma ferramenta por arquivo, com `mount(root, life)`.
-- Dado que vem do Android passa por um schema de `core/answers.ts`; dado salvo, por `core/settings.ts`. Nunca use `JSON.parse` direto numa ferramenta.
-- Tudo que uma tela liga passa pelo `Life` (sensor, timer, quadro), que desliga ao sair. `setInterval` solto é erro de lint.
-- Os eventos de sensor ficam num buffer em Java e a página busca uma vez por quadro. Não empurre evento por `evaluateJavascript`.
-- O Android esconde da lista sensores com permissão não concedida, e o `SensorManager` guarda a lista em cache: por isso existe `sensorReload`.
-- Rede: só `TileServer.java` baixa algo (quadros do OpenStreetMap, um a um, com cache e User-Agent próprio, como a política deles exige; nada de baixar região inteira). A página continua sem acesso à rede: o resto cai em 404 no `AssetServer`.
-- Chave nova em `SETTINGS` que guarda dado ou calibração do usuário precisa entrar em `core/reset.ts` (`RECORDS` ou `CALIBRATIONS`), senão "Só os ajustes" apaga.
-- `rough` (Wi-Fi e antenas) serve só para lugar no mapa e bússola, nunca para velocidade ou viagem.
-- Distância de viagem integra a velocidade Doppler. Somar saltos de posição conta ruído de GPS como movimento.
+- App só para Android, em Expo e React Native. Nunca renderize uma tela como web, nem para testar: nada de `react-native-web`, navegador ou Playwright. Tela se confere com `jest-expo` e no aparelho.
+- Node 24 e `pnpm install`. Depois de mexer: `pnpm check`. Pacote do SDK entra com `pnpm exec expo install <pacote>`.
+- Nada de JavaScript no repositório, nem em configuração. `android/` é gerado pelo `expo prebuild` e não vai para o git: mude `app.config.ts` ou um config plugin.
+- Ferramenta nova é uma pasta em `src/features/<nome>/` e uma linha em `src/features/catalog.ts`. Uma feature não importa outra; o que duas usam vai para `src/shared/`, que não importa feature nenhuma.
+- Função com regra fica em arquivo próprio, sem React, com o teste ao lado (`nome.ts` e `nome.test.ts`).
+- Ajuste salvo nasce com `defineSetting`, no `settings.ts` da feature, com schema e padrão. Nunca leia o `kv-store` direto.
+- Sensor só por `useSensor`: ele desliga quando a tela fecha e avisa quando o aparelho não tem.
+- Desenho recebe um `Pen`, nunca o Skia. É o que deixa testar o que foi desenhado.
 - Sinais do nível: aceleração positiva em X = lado direito mais alto; o horizonte gira no sentido de `+deviation`.
-- Texto de código lido é entrada não confiável: nunca abra sozinho, e só os esquemas de `LINK_SCHEMES` saem para outro app.
-- O autoclicker começa desligado, não lê a tela (`canRetrieveWindowContent=false`) e o volume para baixo sempre para. Não tire isso.

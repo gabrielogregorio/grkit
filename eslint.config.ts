@@ -1,18 +1,17 @@
 import js from '@eslint/js';
-import { defineConfig, globalIgnores } from 'eslint/config';
+import expo from 'eslint-config-expo/flat.js';
 import prettier from 'eslint-config-prettier/flat';
-import globals from 'globals';
-import tseslint from 'typescript-eslint';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import { configs } from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['assets/', 'build/', 'node_modules/', 'trash/']),
+  globalIgnores(['.expo/', 'android/', 'coverage/', 'node_modules/', 'expo-env.d.ts']),
+  expo,
   js.configs.recommended,
-  tseslint.configs.strictTypeChecked,
-  tseslint.configs.stylisticTypeChecked,
   {
-    languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
-    },
+    files: ['**/*.{ts,tsx}'],
+    extends: [configs.strictTypeChecked, configs.stylisticTypeChecked],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: {
       curly: ['error', 'all'],
       eqeqeq: 'error',
@@ -23,40 +22,17 @@ export default defineConfig(
       'padding-line-between-statements': ['error', { blankLine: 'always', prev: '*', next: 'return' }],
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       '@typescript-eslint/consistent-type-imports': 'error',
-      '@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
       '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
     },
   },
   {
-    files: ['web/**/*.ts'],
-    languageOptions: { globals: globals.browser },
+    files: ['src/shared/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-globals': [
+      'no-restricted-imports': [
         'error',
-        { name: 'localStorage', message: 'Use preferences, de core/settings.ts: ele valida o que lê.' },
-        { name: 'setInterval', message: 'Use life.every: ele para quando a tela fecha.' },
-      ],
-      'no-restricted-properties': [
-        'error',
-        { property: 'roundRect', message: 'Use roundedPath, de core/draw.ts: a WebView 91 não tem roundRect.' },
-      ],
-    },
-  },
-  {
-    files: ['web/core/settings.ts', 'web/core/ui.ts'],
-    rules: { 'no-restricted-globals': 'off' },
-  },
-  {
-    files: ['tests/**/*.ts', 'scripts/**/*.ts', '*.ts'],
-    languageOptions: { globals: globals.node },
-    rules: {
-      '@typescript-eslint/explicit-function-return-type': 'off',
-      // node:test devolve uma promessa que o próprio executor acompanha.
-      '@typescript-eslint/no-floating-promises': [
-        'error',
-        { allowForKnownSafeCalls: [{ from: 'package', name: 'test', package: 'node:test' }] },
+        { patterns: [{ group: ['@/features/*', '@/app/*'], message: 'O que é comum não depende de uma feature.' }] },
       ],
     },
   },

@@ -1,32 +1,34 @@
 # Arquitetura
 
-O app é uma página numa WebView, com o hardware atendido por Java puro.
+App Android em Expo e React Native, todo em TypeScript. Kotlin só entra onde o Android exige código nativo, num módulo Expo próprio.
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | Java: sensores, GPS, áudio, câmera de códigos, alarmes, viagem em segundo plano, autoclicker e luz noturna |
-| `web/core/` | ponte tipada, validação, ajustes salvos, matemática, desenho e componentes de tela |
-| `web/tools/` | uma ferramenta por arquivo |
-| `web/app.ts` | grade inicial e navegação |
-| `assets/` | HTML e CSS; `assets/js/app.js` é gerado de `web/` |
-| `scripts/` | empacotar, testar no aparelho e tirar imagens das telas |
+| `src/app/` | rotas: a inicial e `[tool].tsx`, que abre qualquer ferramenta do catálogo |
+| `src/features/<nome>/` | uma ferramenta inteira: tela, funções, desenho, ajustes e testes |
+| `src/features/catalog.ts` | a lista das ferramentas |
+| `src/shared/` | o que mais de uma feature usa: tema, componentes, matemática, sensores, ajustes e desenho |
+| `test/` | sensores, armazenamento e caneta de mentira para os testes |
 
-## Ponte
+As dependências vão num sentido só: `app` usa `features`, `features` usa `shared`. O lint impede `shared` de importar uma feature.
 
-`Bridge.java` expõe os métodos descritos na interface `Bridge` de `web/core/types.ts`. Respostas com estrutura chegam em JSON e passam por um schema de `web/core/answers.ts`, por meio de `phone`. Eventos do Android chegam por `onNative`.
+## Uma feature
 
-Leituras de sensor ficam num buffer em Java e a página busca todas uma vez por quadro. Som do microfone segue a mesma ideia, em blocos numerados (`web/core/microphone.ts`).
+| Arquivo | Papel |
+|---|---|
+| `index.ts` | nome, ícone, grupo e tela, para o catálogo |
+| `<nome>-screen.tsx` | a tela |
+| `use-<nome>.ts` | liga os sensores à tela |
+| `draw-<coisa>.ts` | desenha com um `Pen` |
+| `settings.ts` | ajustes salvos |
+| um arquivo por função | conta ou texto, sem React, com o teste ao lado |
 
-Fora do Android, `web/core/simulator.ts` implementa a mesma interface com leituras inventadas. É o que `pnpm shots` usa.
+Para incluir uma ferramenta: crie a pasta e ponha a feature em `catalog.ts`. Rota, cartão e título saem daí.
 
-## Ferramenta
+## Desenho
 
-Cada arquivo exporta um `Tool` com `id`, `title`, `icon` e `mount(root, life)`. Tudo que a tela liga passa pelo `life`, que desliga na saída: `life.sensor`, `life.every`, `life.frame`, `life.native` e `life.onClose`. Para incluir uma ferramenta, crie o arquivo e ponha o objeto em `GROUPS`, em `web/app.ts`.
+`Drawing` mede o espaço e chama a função de desenho a cada leitura. Ela recebe um `Pen` (linha, círculo, caixa, polígono, texto); `skia-pen.ts` é a única parte que conhece o Skia.
 
 ## Ajustes salvos
 
-`SETTINGS`, em `web/core/settings.ts`, tem um schema por chave, com o padrão dentro dele. Valor ausente, velho ou quebrado vira o padrão, campo a campo. Listas descartam só o registro ruim. Chave que guarda dado ou calibração da pessoa também entra em `web/core/reset.ts`.
-
-## Rede
-
-A página não tem acesso à internet. Só `TileServer.java` baixa quadros do mapa, com cache, e `findPlaces` usa o serviço de endereços do aparelho.
+`defineSetting` guarda um valor no aparelho, com schema Zod e padrão. Valor ausente, velho ou quebrado vira o padrão. `useSetting` redesenha a tela quando ele muda.

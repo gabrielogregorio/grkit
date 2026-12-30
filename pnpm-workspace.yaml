@@ -1,12 +1,23 @@
+# Expo, Metro e Jest esperam os pacotes na raiz de node_modules.
+nodeLinker: hoisted
+
 # Recusa versão publicada há menos de 3 dias: pacote comprometido costuma ser despublicado nesse intervalo.
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude: []
 
+# Recusa instalar com Node fora do "engines" do package.json.
+engineStrict: true
+
 # O pnpm só roda script de instalação de quem está nesta lista.
 onlyBuiltDependencies:
-  - esbuild
+  - '@shopify/react-native-skia'
+  - unrs-resolver
 ignoredBuiltDependencies:
   - lefthook
 
-# Recusa instalar com Node fora do "engines" do package.json.
-engineStrict: true
+# domutils: só roda em SVG com CSS, que o app não usa. parse5: só tipos do ambiente de teste.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-42h4-gpjh-8xhf # domutils
+    - GHSA-67qx-9g9r-35qr # domutils
+    - GHSA-wp8c-jm64-5g84 # parse5

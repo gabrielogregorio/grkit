@@ -1,7 +1,6 @@
-# A pull request merged into main releases the version of version.env, unless its tag already exists.
+# A pull request merged into main releases the version of package.json, unless its tag already exists.
 #
-# Signing: secrets GRKIT_KEYSTORE_BASE64 (base64 -w0 of the keystore) and GRKIT_KEYSTORE_PASSWORD.
-# Without them the key is thrown away, and the APK cannot update an installed GRKit.
+# Signing: secrets GRKIT_KEYSTORE_BASE64 (base64 -w0 of the keystore), GRKIT_KEYSTORE_PASSWORD and GRKIT_KEY_ALIAS.
 name: create tag and release on merge pr
 
 on:
@@ -19,7 +18,7 @@ concurrency:
 jobs:
   create-release:
     if: github.event.pull_request.merged == true
-    timeout-minutes: 15
+    timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -33,36 +32,41 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          source ./version.env
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION_NAME" > /dev/null 2>&1; then
-            echo "::warning::v$VERSION_NAME already exists: nothing to release (version.env was not bumped)"
+          tag="v$(jq -r .version package.json)"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" > /dev/null 2>&1; then
+            echo "::warning::$tag already exists: nothing to release (package.json was not bumped)"
             echo "SKIP=true" >> "$GITHUB_ENV"
           fi
-          echo "TAG=v$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
 
       - uses: ./.github/actions/setup-android
         if: env.SKIP != 'true'
 
-      - name: Unit tests
+      - name: Tests
         if: env.SKIP != 'true'
-        run: ./build.sh test
+        run: pnpm test:coverage --ci
 
       - name: Signed APK
         if: env.SKIP != 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.GRKIT_KEYSTORE_BASE64 }}
           SIGNING_PASSWORD: ${{ secrets.GRKIT_KEYSTORE_PASSWORD }}
+          SIGNING_ALIAS: ${{ secrets.GRKIT_KEY_ALIAS }}
         run: |
-          if [[ -n "$KEYSTORE_BASE64" ]]; then
-            base64 -d <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.keystore"
-            export KEYSTORE="$RUNNER_TEMP/release.keystore" KEYSTORE_PASSWORD="$SIGNING_PASSWORD"
-          else
-            echo "::warning::no GRKIT_KEYSTORE_BASE64 secret: signed with a throwaway key"
-            echo "Signed with a throwaway key: uninstall any other GRKit before installing this one." > notes.md
+          if [[ -z "$KEYSTORE_BASE64" ]]; then
+            echo "::error::no GRKIT_KEYSTORE_BASE64 secret: this APK could not update an installed GRKit"
+            exit 1
           fi
-          ./build.sh release
+          base64 -d <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.keystore"
+          pnpm exec expo prebuild --platform android --no-install
+          (cd android && ./gradlew --no-daemon -PreactNativeArchitectures=arm64-v8a \
+            "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/release.keystore" \
+            "-Pandroid.injected.signing.store.password=$SIGNING_PASSWORD" \
+            "-Pandroid.injected.signing.key.alias=$SIGNING_ALIAS" \
+            "-Pandroid.injected.signing.key.password=$SIGNING_PASSWORD" \
+            :app:assembleRelease)
           mkdir -p dist
-          cp build/grkit-release.apk "dist/grkit-$TAG.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/grkit-$TAG.apk"
           (cd dist && sha256sum ./*.apk > SHA256SUMS)
 
       - name: Tag and release
@@ -70,6 +74,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
-        run: |
-          touch notes.md
-          gh release create "$TAG" dist/* --target "$COMMIT" --title "GRKit $TAG" --notes-file notes.md --generate-notes
+        run: gh release create "$TAG" dist/* --target "$COMMIT" --title "GRKit $TAG" --generate-notes

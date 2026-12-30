@@ -1,7 +1,5 @@
-assets/
-build/
-libs/
-res/
-src/
+.expo/
+/android/
+coverage/
 pnpm-lock.yaml
 *.md

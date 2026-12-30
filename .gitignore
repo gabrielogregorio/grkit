@@ -1,5 +1,12 @@
+node_modules/
+.expo/
+expo-env.d.ts
+/android/
+/ios/
+coverage/
 build/
 trash/
-node_modules/
-# Compiled from web/ by build.sh
-assets/js/
+*.apk
+*.aab
+*.jks
+*.keystore

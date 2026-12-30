@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   repository:
-    name: Shell, workflows and repository rules
+    name: Workflows and repository rules
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     steps:
@@ -18,21 +18,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: ShellCheck
-        run: shellcheck --severity=warning ./*.sh scripts/*.sh
-
       - name: No JavaScript in the repository
         run: |
           js=$(git ls-files '*.js' '*.mjs' '*.cjs' '*.jsx')
           if [[ -n "$js" ]]; then echo "::error::write it in TypeScript: $js"; exit 1; fi
-
-      - name: Scripts are executable in git
-        run: |
-          bad=$(git ls-files -s '*.sh' | awk '$1 != "100755" {print $4}')
-          if [[ -n "$bad" ]]; then
-            for f in $bad; do echo "::error file=$f::not executable in git: git update-index --chmod=+x $f"; done
-            exit 1
-          fi
 
       - name: No file over 5 MB
         run: |
@@ -68,6 +57,10 @@ jobs:
       - name: Prettier
         if: ${{ !cancelled() }}
         run: pnpm format:check
+
+      - name: Versions match the Expo SDK
+        if: ${{ !cancelled() }}
+        run: pnpm exec expo install --check
 
       - name: Known vulnerabilities
         if: ${{ !cancelled() }}

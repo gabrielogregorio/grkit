@@ -1,35 +1,36 @@
 # Testes
 
-| Camada | Onde | Comando | Precisa de |
-|---|---|---|---|
-| Lógica em TypeScript | `tests/*.test.ts` | `pnpm test` | Node |
-| Lógica em Java | `tests/*.java` | `./build.sh test` | JDK |
-| Telas com sensores simulados | `scripts/shots.ts` | `pnpm shots` | Google Chrome |
-| Ponta a ponta | `scripts/e2e.ts` | `./build.sh e2e` | celular desbloqueado, GRKit na tela |
-| Ponta a ponta no emulador | `scripts/e2e-emulator.sh` | GitHub Actions | nada local |
+| Camada | Onde | O que confere |
+|---|---|---|
+| Função | `nome.test.ts`, ao lado do arquivo | conta, texto e limite |
+| Desenho | `draw-*.test.ts` | o que foi escrito, girado e pintado, por uma caneta que grava |
+| Tela | `*-screen.test.tsx` | o que a pessoa vê e toca, com leituras de sensor de mentira |
+| Navegação | `src/features/home/navigation.test.tsx` | cartão, rota e tema |
 
-O teste de ponta a ponta fala com a página pelo depurador da WebView. Ele guarda ajustes e histórico antes, devolve no fim e, se o cabo cair no meio, devolve na próxima execução. Morse por luz, som e vibração só roda em celular de verdade.
+`pnpm test` roda tudo no Node, sem aparelho. `pnpm test:coverage` mostra a cobertura e falha abaixo do mínimo: 90% de linhas, comandos e funções, 85% de desvios.
+
+`skia-pen.ts` fica fora da conta: é a tradução direta para o Skia, que só existe no aparelho. Nenhum teste renderiza a tela como web.
 
 ## O que vale um teste
 
-- Conta que pode errar em silêncio: ângulo, dígito verificador, decodificação, agenda.
+- Conta que pode errar em silêncio: ângulo, conversão, limite.
 - Defeito que já aconteceu, com os números medidos na hora.
 - Valor conferido por fonte externa, como tabela publicada, e não pela própria fórmula.
 
-Teste que só repete o código ou confere o próprio dublê não entra.
+Teste que só repete o código ou confere o próprio dublê não entra só para subir a cobertura.
 
 ## CI
 
 | Workflow | Quando | O que faz |
 |---|---|---|
-| `check-quality.yml` | PR e `main` | tipos, ESLint, Prettier, vulnerabilidades, ShellCheck e regras do repositório |
-| `tests.yml` | PR e `main` | testes unitários, APK e ponta a ponta em emuladores com Android 12 e 14 |
-| `codeql-analysis.yml` | PR, `main` e toda segunda | análise de segurança de Java, TypeScript e workflows |
-| `create-tag-and-release.yml` | PR aceito na `main` | cria a tag e publica o APK da versão de `version.env`, se ela ainda não saiu |
+| `check-quality.yml` | PR e `main` | tipos, ESLint, Prettier, versões do SDK, vulnerabilidades e regras do repositório |
+| `tests.yml` | PR e `main` | testes com cobertura mínima e APK |
+| `codeql-analysis.yml` | PR, `main` e toda segunda | análise de segurança de TypeScript e workflows |
+| `create-tag-and-release.yml` | PR aceito na `main` | cria a tag e publica o APK da versão de `package.json`, se ela ainda não saiu |
 
 ## Publicar uma versão
 
-1. Suba `VERSION_NAME` e `VERSION_CODE` em `version.env`.
+1. Suba `version` em `package.json` e `versionCode` em `app.config.ts`.
 2. Abra o PR para a `main` e aceite com o CI verde.
 
-O Android só atualiza um app assinado com a mesma chave. Guarde a chave nos secrets `GRKIT_KEYSTORE_BASE64` e `GRKIT_KEYSTORE_PASSWORD`; sem eles, cada versão sai com uma chave descartável.
+O Android só atualiza um app assinado com a mesma chave. Guarde a chave nos secrets `GRKIT_KEYSTORE_BASE64`, `GRKIT_KEYSTORE_PASSWORD` e `GRKIT_KEY_ALIAS`. Sem eles a versão não é publicada.

@@ -22,8 +22,19 @@ updates:
       # Follows the Node version in .nvmrc.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
-      # A new major waits for typescript-eslint to support it.
+      # The Expo SDK sets these versions, and `expo install --check` fails when they move alone.
+      - dependency-name: 'expo*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-native*'
+      - dependency-name: '@react-native/*'
+      - dependency-name: '@shopify/react-native-skia'
+      - dependency-name: 'jest*'
+      - dependency-name: '@types/jest'
+      - dependency-name: '@types/react'
       - dependency-name: 'typescript'
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
         update-types: ['version-update:semver-major']
     groups:
       dev-tools:
