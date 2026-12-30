@@ -294,7 +294,7 @@ export const scannerTool: Tool = {
         return false;
       }
       const { track, current: camera } = picker;
-      view.show(stream, Boolean(camera?.front));
+      view.show(stream, picker.isFront);
       swap.hidden = picker.cameras.length < 2;
       swap.textContent = `Câmera: ${camera?.name ?? 'padrão'}`;
       const fresh = makeTorch();

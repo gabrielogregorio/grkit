@@ -312,7 +312,7 @@ export const morseTool: Tool = {
         bright = 0;
         chart.clear();
         chart.canvas.hidden = false;
-        view.show(stream, Boolean(picker.current?.front));
+        view.show(stream, picker.isFront);
         swap.hidden = picker.cameras.length < 2;
         swap.textContent = `Lente: ${picker.current?.name ?? 'padrão'}`;
         listen.textContent = 'Parar de receber';
@@ -496,7 +496,7 @@ export const morseTool: Tool = {
       const scale = Math.max(width / videoWidth, height / videoHeight);
       const across = ((spot % COLUMNS) + 0.5) / COLUMNS - 0.5;
       const down = (Math.floor(spot / COLUMNS) + 0.5) / ROWS - 0.5;
-      mark.style.left = `${width / 2 + (picker.current?.front ? -across : across) * videoWidth * scale}px`;
+      mark.style.left = `${width / 2 + (picker.isFront ? -across : across) * videoWidth * scale}px`;
       mark.style.top = `${height / 2 + down * videoHeight * scale}px`;
       mark.classList.toggle('on', on);
     };

@@ -1,5 +1,5 @@
 // Camera shared by the code reader and the Morse receiver.
-import { listCameras, type Camera } from './camera-list.ts';
+import { cameraKey, listCameras, type Camera } from './camera-list.ts';
 import { h } from './ui.ts';
 
 export function stopStream(stream: MediaStream | null): void {
@@ -23,11 +23,29 @@ export class CameraPicker {
   }
 
   get current(): Camera | null {
-    return this.cameras.find((camera) => camera.label === this.track?.label) ?? null;
+    const { track } = this;
+    if (!track) {
+      return null;
+    }
+    const { deviceId } = track.getSettings();
+
+    return this.cameras.find(({ id, label }) => (label ? label === track.label : id === deviceId)) ?? null;
   }
 
+  /** The picture of a front camera is shown mirrored. */
+  get isFront(): boolean {
+    const { track } = this;
+
+    return (
+      Boolean(this.current?.front) || /front/i.test(track?.label ?? '') || track?.getSettings().facingMode === 'user'
+    );
+  }
+
+  /** Without names there is no telling which one is the main camera, so Android chooses the first time. */
   private get wanted(): Camera | undefined {
-    return this.cameras.find((camera) => camera.label === this.load()) ?? this.cameras[0];
+    return (
+      this.cameras.find((camera) => cameraKey(camera) === this.load()) ?? this.cameras.find((camera) => camera.label)
+    );
   }
 
   async open(size: MediaTrackConstraints): Promise<MediaStream> {
@@ -39,7 +57,8 @@ export class CameraPicker {
       // The names only come after a camera has been opened once.
       this.cameras = listCameras(await navigator.mediaDevices.enumerateDevices());
       const { wanted } = this;
-      if (wanted && wanted.label !== trackOf(stream)?.label) {
+      this.track = trackOf(stream);
+      if (wanted && wanted !== this.current) {
         stopStream(stream);
         stream = await get({ deviceId: { exact: wanted.id } });
       }
@@ -53,7 +72,7 @@ export class CameraPicker {
     const position = this.cameras.findIndex((camera) => camera === this.current);
     const next = this.cameras[(position + 1) % this.cameras.length];
     if (next) {
-      this.store(next.label);
+      this.store(cameraKey(next));
     }
   }
 }

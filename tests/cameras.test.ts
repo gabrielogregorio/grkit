@@ -21,5 +21,16 @@ test('main back camera comes first and the front one appears once', () => {
       ['Frontal', 1],
     ],
   );
-  assert.deepEqual(listCameras([camera('')]), [], 'labels are empty before the permission');
+});
+
+test('cameras without a name are offered by number', () => {
+  const hidden = (deviceId: string) => ({ kind: 'videoinput' as const, label: '', deviceId });
+  assert.deepEqual(
+    listCameras([hidden('a'), hidden('b')]).map(({ id, name }) => [id, name]),
+    [
+      ['a', '1'],
+      ['b', '2'],
+    ],
+  );
+  assert.deepEqual(listCameras([hidden('')]), [], 'before the permission there is no id either');
 });

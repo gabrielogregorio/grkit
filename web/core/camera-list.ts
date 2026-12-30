@@ -1,6 +1,7 @@
 // Which cameras the reader offers, from the labels Android gives ("camera 0, facing back").
 export interface Camera {
   readonly id: string;
+  /** Empty in WebView 91, which hides the names even after the permission. */
   readonly label: string;
   readonly number: number;
   readonly front: boolean;
@@ -16,8 +17,18 @@ const UNNUMBERED = 99;
  * Extra front entries are the same sensor with another crop, so only one stays.
  */
 export function listCameras(devices: readonly Pick<MediaDeviceInfo, 'kind' | 'label' | 'deviceId'>[]): Camera[] {
-  const found = devices
-    .filter((device) => device.kind === 'videoinput' && device.label)
+  const inputs = devices.filter((device) => device.kind === 'videoinput' && device.deviceId);
+  if (!inputs.some((device) => device.label)) {
+    return inputs.map(({ deviceId }, index) => ({
+      id: deviceId,
+      label: '',
+      number: index,
+      front: false,
+      name: String(index + 1),
+    }));
+  }
+  const found = inputs
+    .filter((device) => device.label)
     .map((device) => ({
       id: device.deviceId,
       label: device.label,
@@ -31,4 +42,9 @@ export function listCameras(devices: readonly Pick<MediaDeviceInfo, 'kind' | 'la
   const front = found.find((camera) => camera.front);
 
   return front ? [...backs, { ...front, name: 'Frontal' }] : backs;
+}
+
+/** What is saved to open the same camera next time. */
+export function cameraKey(camera: Pick<Camera, 'id' | 'label'>): string {
+  return camera.label || camera.id;
 }
