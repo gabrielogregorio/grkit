@@ -11,6 +11,10 @@ Caixa de ferramentas para Android que usa os sensores do celular. Funciona offli
 
 Autoclicker e luz noturna também ligam por widget e pelas configurações rápidas.
 
+<img src="docs/demo-measure.gif" alt="Três telas do GRKit no celular: o decibelímetro com o espectro do som ao vivo, o sismógrafo desenhando um terremoto simulado e o teste de toque ficando verde onde o dedo passa" width="702">
+
+<img src="docs/demo-daily.gif" alt="Três telas do GRKit no celular: o conversor transformando 254 mm em 10 polegadas, o cronômetro marcando voltas e o contador somando a cada toque" width="702">
+
 ## Rodar
 
 Precisa de Node 24, pnpm, JDK 21 e do Android SDK (`ANDROID_HOME`).
