@@ -25,10 +25,16 @@ const Logged = z.object({
   }),
 });
 const Message = z.union([Answer, Refused, Thrown, Logged]);
-type Reply = z.infer<typeof Answer> | z.infer<typeof Refused>;
 type Result = z.infer<typeof Answer>['result'];
 
 const ANSWER_SECONDS = 20;
+
+interface Request {
+  readonly method: string;
+  readonly resolve: (result: Result) => void;
+  readonly reject: (error: Error) => void;
+  readonly limit: NodeJS.Timeout;
+}
 
 export function adb(...parts: readonly string[]): string {
   return execFileSync('adb', parts, { encoding: 'utf8' }).trim();
@@ -40,7 +46,7 @@ export class WebViewPage {
   /** Script errors and console errors since the list was last emptied. */
   readonly problems: string[] = [];
   private readonly socket: WebSocket;
-  private readonly waiting = new Map<number, (reply: Reply) => void>();
+  private readonly waiting = new Map<number, Request>();
   private counter = 0;
 
   private constructor(socket: WebSocket) {
@@ -75,8 +81,17 @@ export class WebViewPage {
       return;
     }
     if ('id' in message) {
-      this.waiting.get(message.id)?.(message);
+      const request = this.waiting.get(message.id);
+      if (!request) {
+        return;
+      }
       this.waiting.delete(message.id);
+      clearTimeout(request.limit);
+      if ('error' in message) {
+        request.reject(new Error(`${request.method}: ${message.error.message}`));
+      } else {
+        request.resolve(message.result);
+      }
     } else if (message.method === 'Runtime.exceptionThrown') {
       this.problems.push(describe(message.params.exceptionDetails));
     } else {
@@ -92,14 +107,7 @@ export class WebViewPage {
         this.waiting.delete(id);
         reject(new Error(`no answer to ${method} in ${ANSWER_SECONDS} s`));
       }, ANSWER_SECONDS * 1000);
-      this.waiting.set(id, (reply) => {
-        clearTimeout(limit);
-        if ('error' in reply) {
-          reject(new Error(`${method}: ${reply.error.message}`));
-        } else {
-          resolve(reply.result);
-        }
-      });
+      this.waiting.set(id, { method, resolve, reject, limit });
       this.socket.send(JSON.stringify({ id, method, params }));
     });
   }
