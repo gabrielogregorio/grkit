@@ -15,7 +15,14 @@ const fonts = new Map<string, SkFont>();
 
 function fontOf({ size, weight = '400' }: TextStyle): SkFont {
   const key = `${size}/${weight}`;
-  const font = fonts.get(key) ?? matchFont({ fontFamily: 'sans-serif', fontSize: size, fontWeight: weight });
+  const known = fonts.get(key);
+  if (known) {
+    return known;
+  }
+  const font = matchFont({ fontFamily: 'sans-serif', fontSize: size, fontWeight: weight });
+  // Without these, Android rounds each letter to a whole pixel and the spacing comes out uneven.
+  font.setSubpixel(true);
+  font.setLinearMetrics(true);
   fonts.set(key, font);
 
   return font;

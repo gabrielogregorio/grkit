@@ -54,7 +54,9 @@ export function StopwatchScreen() {
         )}
       />
       {laps.length > 0 && (
-        <Button label="Exportar" onPress={() => void Share.share({ message: lapsCsv(lapsOf(watch.laps)) })} />
+        <Row>
+          <Button label="Exportar" onPress={() => void Share.share({ message: lapsCsv(lapsOf(watch.laps)) })} />
+        </Row>
       )}
     </Screen>
   );

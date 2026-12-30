@@ -9,6 +9,7 @@ test('cardinals use Portuguese letters', () => {
 test('the target says how much to turn and to which side', () => {
   expect(targetText(350, 10)).toBe('20° à direita');
   expect(targetText(10, 350)).toBe('20° à esquerda');
+  expect(targetText(90.3, 90)).toBe('no rumo');
   expect(targetText(10, null)).toBe('-');
 });
 
