@@ -2,6 +2,7 @@
 # Builds the APK with the SDK tools only (no Gradle): little RAM, a few seconds.
 # Needs Node 24 and "pnpm install" once.
 #   ./build.sh            debug APK in build/grkit.apk
+#   ./build.sh release    APK without debugging in build/grkit-release.apk, signed with KEYSTORE when it is set
 #   ./build.sh install    builds, installs and opens it on the connected phone
 #   ./build.sh test       unit tests: JVM and Node, no phone needed
 #   ./build.sh e2e [name] end-to-end tests on the connected phone, with GRKit already on screen
@@ -28,6 +29,14 @@ if [ "$MODE" = test ]; then
   exit 0
 fi
 
+OUTPUT=build/grkit.apk
+DEBUG_FLAG=(--debug-mode)
+if [ "$MODE" = release ]; then
+  OUTPUT=build/grkit-release.apk
+  DEBUG_FLAG=()
+fi
+export KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD:-android}
+
 STAGE=$(mktemp -d build.XXXXXX -p "${TMPDIR:-/tmp}")
 mkdir -p build "$STAGE"/{classes,dex,gen}
 echo "[1/4] page + resources"
@@ -35,16 +44,18 @@ pnpm --silent bundle
 "$TOOLS/aapt2" compile --dir res -o "$STAGE/res.zip"
 "$TOOLS/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -A assets \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
-  --java "$STAGE/gen" -o "$STAGE/app.apk" "$STAGE/res.zip" --debug-mode
+  --java "$STAGE/gen" -o "$STAGE/app.apk" "$STAGE/res.zip" "${DEBUG_FLAG[@]}"
 echo "[2/4] java + dex"
-"$JAVA_BIN/javac" --release 11 -nowarn -classpath "$PLATFORM:$LIBS" -d "$STAGE/classes" $(find src "$STAGE/gen" -name '*.java')
-"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 29 --output "$STAGE/dex" $(find "$STAGE/classes" -name '*.class') "$LIBS"
+mapfile -d '' sources < <(find src "$STAGE/gen" -name '*.java' -print0)
+"$JAVA_BIN/javac" --release 11 -nowarn -classpath "$PLATFORM:$LIBS" -d "$STAGE/classes" "${sources[@]}"
+mapfile -d '' classes < <(find "$STAGE/classes" -name '*.class' -print0)
+"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 29 --output "$STAGE/dex" "${classes[@]}" "$LIBS"
 echo "[3/4] package + sign"
 (cd "$STAGE/dex" && zip -q ../app.apk classes.dex)
 "$TOOLS/zipalign" -f 4 "$STAGE/app.apk" "$STAGE/aligned.apk"
-"$TOOLS/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android \
-  --out build/grkit.apk "$STAGE/aligned.apk"
-echo "APK: build/grkit.apk ($(du -h build/grkit.apk | cut -f1))"
+"$TOOLS/apksigner" sign --ks "${KEYSTORE:-$HOME/.android/debug.keystore}" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+  --out "$OUTPUT" "$STAGE/aligned.apk"
+echo "APK: $OUTPUT ($(du -h "$OUTPUT" | cut -f1))"
 if [ "$MODE" = install ]; then
   adb get-state >/dev/null 2>&1 || { echo "phone not connected (adb devices)"; exit 1; }
   echo "[4/4] install"

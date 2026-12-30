@@ -2,15 +2,15 @@ name: check lint
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  lint:
-    name: Types, lint and format
+  repository:
+    name: Shell, workflows and repository rules
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     steps:
@@ -20,17 +20,6 @@ jobs:
 
       - name: ShellCheck
         run: shellcheck --severity=warning ./*.sh scripts/*.sh
-
-      - uses: ./.github/actions/setup-node
-
-      - name: Types
-        run: pnpm typecheck
-
-      - name: ESLint
-        run: pnpm lint
-
-      - name: Prettier
-        run: pnpm format:check
 
       - name: No JavaScript in the repository
         run: |
@@ -57,3 +46,29 @@ jobs:
 
       - name: Workflow files are valid YAML
         run: python3 -c "import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" .github/workflows/*.yml .github/actions/*/action.yml .github/dependabot.yml
+
+  typescript:
+    name: Types, ESLint and Prettier
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-node
+
+      - name: Types
+        run: pnpm typecheck
+
+      - name: ESLint
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+
+      - name: Prettier
+        if: ${{ !cancelled() }}
+        run: pnpm format:check
+
+      - name: Known vulnerabilities
+        if: ${{ !cancelled() }}
+        run: pnpm audit --audit-level high

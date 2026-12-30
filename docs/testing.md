@@ -20,4 +20,16 @@ Teste que só repete o código ou confere o próprio dublê não entra.
 
 ## CI
 
-`check-quality.yml` confere tipos, lint, formatação e scripts. `tests.yml` roda os testes unitários, gera o APK e o testa em emuladores com Android 12 e 14.
+| Workflow | Quando | O que faz |
+|---|---|---|
+| `check-quality.yml` | PR e `main` | tipos, ESLint, Prettier, vulnerabilidades, ShellCheck e regras do repositório |
+| `tests.yml` | PR e `main` | testes unitários, APK e ponta a ponta em emuladores com Android 12 e 14 |
+| `codeql-analysis.yml` | PR, `main` e toda segunda | análise de segurança de Java, TypeScript e workflows |
+| `create-tag-and-release.yml` | PR aceito na `main` | cria a tag e publica o APK da versão de `version.env`, se ela ainda não saiu |
+
+## Publicar uma versão
+
+1. Suba `VERSION_NAME` e `VERSION_CODE` em `version.env`.
+2. Abra o PR para a `main` e aceite com o CI verde.
+
+O Android só atualiza um app assinado com a mesma chave. Guarde a chave nos secrets `GRKIT_KEYSTORE_BASE64` e `GRKIT_KEYSTORE_PASSWORD`; sem eles, cada versão sai com uma chave descartável.

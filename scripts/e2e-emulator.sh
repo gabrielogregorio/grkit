@@ -20,10 +20,10 @@ adb shell wm dismiss-keyguard
 adb shell am start -W -n "$APP/.MainActivity"
 for _ in $(seq 60); do
   pid=$(adb shell pidof "$APP" | tr -d '\r' || true)
-  [ -n "$pid" ] && adb shell cat /proc/net/unix | grep -q "webview_devtools_remote_$pid" && break
+  [ -n "$pid" ] && grep -q "webview_devtools_remote_$pid" < <(adb shell cat /proc/net/unix) && break
   sleep 1
 done
-adb shell dumpsys package com.google.android.webview | grep -m1 versionName || true
+grep -m1 versionName < <(adb shell dumpsys package com.google.android.webview) || true
 if ! node scripts/e2e.ts "$@"; then
   adb exec-out screencap -p > "$OUT/screen.png" || true
   adb logcat -d > "$OUT/logcat.txt" || true

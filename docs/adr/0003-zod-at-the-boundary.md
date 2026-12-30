@@ -8,4 +8,4 @@
 
 **Descartado:** conferência manual, repetida em cada tela. Conversão com `as`, que só esconde o problema.
 
-**Consequências:** o Zod soma cerca de 90 KB à página. Ele roda sem compilar os schemas (`jitless`), porque a política da página proíbe `eval`. Importe com `import * as z`: a outra forma leva junto as traduções, mais 260 KB. Leituras de sensor não passam pelo Zod: são números em alta frequência.
+**Consequências:** o Zod soma cerca de 100 KB à página. Ele roda sem compilar os schemas (`jitless`), porque a política da página proíbe `eval`. Importe com `import * as z`: a outra forma leva junto as traduções, mais 260 KB. Leituras de sensor não passam pelo Zod: são números em alta frequência.

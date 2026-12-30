@@ -24,6 +24,7 @@ pnpm exec lefthook install   # checagem antes de cada commit
 | Comando | O que faz |
 |---|---|
 | `./build.sh` | gera `build/grkit.apk` |
+| `./build.sh release` | gera `build/grkit-release.apk`, sem depuração |
 | `./build.sh test` | testes unitários de Java e TypeScript, sem celular |
 | `./build.sh e2e [nome]` | testes de ponta a ponta no celular, com o GRKit na tela |
 | `pnpm check` | tipos, lint, formatação e testes de TypeScript |
