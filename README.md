@@ -2,6 +2,12 @@
 
 Caixa de ferramentas para Android que usa os sensores do celular. Funciona offline, sem anúncio, sem conta e sem chave de API. A internet só é usada para baixar as imagens do mapa (OpenStreetMap).
 
+<img src="docs/demo-measure.gif" alt="Três celulares lado a lado: a bússola girando, o nível de bolha até ficar nivelado e depois o horizonte, e o sismógrafo desenhando um tremor simulado" width="800">
+
+<img src="docs/demo-daily.gif" alt="Três celulares lado a lado no tema escuro: o leitor mostra os dados de um QR Code de Wi-Fi, o velocímetro grava uma viagem e mostra os satélites, e o Morse envia SOS" width="800">
+
+<sub>Telas reais do app, gravadas no computador com sensores, GPS e câmera simulados.</sub>
+
 ## O que tem
 
 | Grupo | Ferramentas |
