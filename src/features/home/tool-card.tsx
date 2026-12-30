@@ -24,6 +24,14 @@ export function ToolCard({ title, icon, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center', borderRadius: 12, gap: 8, minHeight: 92, padding: 12, width: '31.5%' },
+  card: {
+    alignItems: 'center',
+    borderRadius: 12,
+    gap: 8,
+    minHeight: 92,
+    paddingHorizontal: 4,
+    paddingVertical: 12,
+    width: '31.5%',
+  },
   title: { fontSize: 14, textAlign: 'center' },
 });

@@ -27,6 +27,8 @@ export interface TextStyle {
   readonly size: number;
   readonly color: string;
   readonly weight?: '400' | '500' | '700';
+  /** Which part of the text goes on the point. The middle, if not told. */
+  readonly align?: 'left' | 'center' | 'right';
 }
 
 /** What the dials need to draw. Drawings depend on this and not on Skia, so tests can read what was drawn. */
@@ -35,11 +37,16 @@ export interface Pen {
   readonly at: (place: Partial<Point> & { readonly turn?: number }, draw: () => void) => void;
   readonly clip: (box: Box, draw: () => void) => void;
   readonly line: (from: Point, to: Point, color: string, width: number) => void;
+  readonly dashes: (from: Point, to: Point, color: string, width: number) => void;
+  /** An open line through the points. */
+  readonly path: (points: readonly Point[], color: string, width: number) => void;
+  /** Slice of a circle, in degrees clockwise from the right. */
+  readonly slice: (center: Point, radius: number, start: number, sweep: number, color: string) => void;
   readonly circle: (center: Point, radius: number, paint: Paint) => void;
   readonly box: (box: Box, paint: Paint) => void;
   readonly polygon: (points: readonly Point[], color: string) => void;
-  /** Centered on the point, both ways. */
-  readonly text: (content: string, center: Point, style: TextStyle) => void;
+  /** Centered on the height of the point. */
+  readonly text: (content: string, place: Point, style: TextStyle) => void;
 }
 
 export interface Size {

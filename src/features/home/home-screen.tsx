@@ -1,16 +1,20 @@
 import { Stack, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { featuresByGroup } from '@/features/catalog';
 import { useSetting } from '@/shared/settings/use-setting';
 import { NEXT_THEME, THEME_NAMES, themeSetting } from '@/shared/theme/theme-setting';
 import { useTheme } from '@/shared/theme/use-theme';
+import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { Screen } from '@/shared/ui/screen';
+import { RestoreSheet } from './restore-sheet';
 import { ToolCard } from './tool-card';
 
 export function HomeScreen() {
   const router = useRouter();
   const { palette } = useTheme();
+  const [restoring, setRestoring] = useState(false);
   const [theme, setTheme] = useSetting(themeSetting);
 
   return (
@@ -48,6 +52,8 @@ export function HomeScreen() {
           </View>
         </View>
       ))}
+      <Button label="Restaurar padrão" onPress={() => setRestoring(true)} />
+      {restoring && <RestoreSheet onClose={() => setRestoring(false)} />}
     </Screen>
   );
 }

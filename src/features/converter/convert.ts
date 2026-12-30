@@ -1,4 +1,4 @@
-import { parseTyped } from './parse-typed';
+import { parseTyped } from '@/shared/format/parse-typed';
 import { unitsOf } from './units';
 
 export interface Conversion {

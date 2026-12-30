@@ -24,7 +24,7 @@ const config: ExpoConfig = {
     'expo-sqlite',
     'expo-status-bar',
     ['expo-splash-screen', { image: './assets/icon-foreground.png', backgroundColor: PAPER, imageWidth: 200 }],
-    ['expo-build-properties', { android: { buildArchs: ['arm64-v8a', 'x86_64'] } }],
+    ['expo-build-properties', { android: { minSdkVersion: 29, buildArchs: ['arm64-v8a', 'x86_64'] } }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
 };

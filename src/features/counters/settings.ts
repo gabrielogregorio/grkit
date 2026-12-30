@@ -15,4 +15,5 @@ export type Counter = z.output<typeof CounterRecord>;
 export const countersSetting = defineSetting(
   'counters',
   listOf(CounterRecord).catch([{ id: 1, name: 'Contador', value: 0, step: 1, goal: 0 }]),
+  'record',
 );

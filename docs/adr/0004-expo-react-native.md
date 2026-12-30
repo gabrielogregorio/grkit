@@ -10,4 +10,4 @@ Troca a [0001](0001-webview-java-no-gradle.md) e a [0002](0002-typescript-esbuil
 
 **Descartado:** Kotlin com Compose, bom para Android mas sem reaproveitar a lógica já escrita em TypeScript. Continuar na WebView, pela ponte e pelos defeitos de versão.
 
-**Consequências:** o APK passa de menos de 1 MB para dezenas de MB, e o build agora usa Gradle. O Android 12 ou mais novo segue atendido.
+**Consequências:** o APK passa de menos de 1 MB para dezenas de MB, e o build agora usa Gradle. O Android 10 é o mais antigo atendido.

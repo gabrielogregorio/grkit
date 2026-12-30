@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_label">Autoclicker</string>
+    <string name="night_label">Luz noturna</string>
+    <string name="tap_summary">Autoclicker e luz noturna</string>
+    <string name="tap_description">Faz toques e deslizes automáticos nos pontos que você marcar e põe o filtro de luz noturna sobre a tela. Não lê o conteúdo da tela. O botão de volume para baixo sempre interrompe os toques.</string>
+</resources>

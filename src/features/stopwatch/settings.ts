@@ -7,4 +7,5 @@ export const stopwatchSetting = defineSetting(
   z
     .object({ startedAt: z.number().nullable(), accumulated: z.number(), laps: z.array(z.number()).readonly() })
     .catch(STOPPED),
+  'record',
 );

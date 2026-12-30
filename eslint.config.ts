@@ -14,6 +14,8 @@ export default defineConfig(
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: {
       curly: ['error', 'all'],
+      // TypeScript already refuses real clashes; a schema and its type may share a name.
+      '@typescript-eslint/no-redeclare': 'off',
       eqeqeq: 'error',
       'no-nested-ternary': 'error',
       'no-param-reassign': 'error',

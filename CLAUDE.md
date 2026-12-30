@@ -7,7 +7,9 @@ Leia antes de mexer: [arquitetura](docs/architecture.md), [práticas](docs/pract
 - Nada de JavaScript no repositório, nem em configuração. `android/` é gerado pelo `expo prebuild` e não vai para o git: mude `app.config.ts` ou um config plugin.
 - Ferramenta nova é uma pasta em `src/features/<nome>/` e uma linha em `src/features/catalog.ts`. Uma feature não importa outra; o que duas usam vai para `src/shared/`, que não importa feature nenhuma.
 - Função com regra fica em arquivo próprio, sem React, com o teste ao lado (`nome.ts` e `nome.test.ts`).
-- Ajuste salvo nasce com `defineSetting`, no `settings.ts` da feature, com schema e padrão. Nunca leia o `kv-store` direto.
-- Sensor só por `useSensor`: ele desliga quando a tela fecha e avisa quando o aparelho não tem.
+- Ajuste salvo nasce com `defineSetting`, no `settings.ts` da feature, com schema, padrão e tipo (`option`, `calibration` ou `record`), que diz o que "Restaurar padrão" apaga. Nunca leia o `kv-store` direto.
+- Sensor só por `useSensor` (Expo) ou `useReadings` (módulo `phone`, para sensor que o Expo não tem ou taxa alta): os dois desligam quando a tela fecha.
+- Leitura rápida não vira estado a cada evento: alimenta um objeto, e a tela o lê com `useSampled`.
+- Kotlin fica em `modules/phone/`. A tela não chama o módulo sem passar por `src/shared/phone/`, que confere cada resposta com Zod. Função nova entra também em `test/fake-phone.ts`.
 - Desenho recebe um `Pen`, nunca o Skia. É o que deixa testar o que foi desenhado.
 - Sinais do nível: aceleração positiva em X = lado direito mais alto; o horizonte gira no sentido de `+deviation`.

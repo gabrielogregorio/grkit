@@ -2,7 +2,14 @@
 
 Caixa de ferramentas para Android que usa os sensores do celular. Funciona offline, sem anúncio, sem conta e sem chave de API. 
 
-> A versão 2, em React Native, está sendo escrita nesta branch. Já tem bússola, nível e prumo, cronômetro, contadores e conversor. As outras ferramentas da versão 1 ainda vão chegar.
+| Grupo | Ferramentas |
+|---|---|
+| Medir | bússola, nível e prumo, régua, mapa e posição, luz, detector de metais, som e afinador |
+| Movimento | velocímetro com viagens, para-brisa, movimento e vibração, sismógrafo, passos |
+| Dia a dia | leitor de códigos, autoclicker, cronômetro, timers, contadores, luz noturna, lanterna, código Morse, conversor |
+| Testar o celular | check-up, testes de tela, todos os sensores, aparelho e bateria |
+
+Autoclicker e luz noturna também ligam por widget e pelas configurações rápidas.
 
 ## Rodar
 
@@ -22,10 +29,13 @@ Com `GRKIT_VARIANT=preview` nos dois últimos comandos, o app sai com outro nome
 | `pnpm check` | tipos, lint, formatação e testes com cobertura mínima |
 | `pnpm test` | testes, sem aparelho |
 | `pnpm format` | formata |
+| `cd android && ./gradlew :phone:testDebugUnitTest` | testes da parte em Kotlin |
 
 Cada ferramenta é uma pasta em `src/features/`. Documentação técnica em [docs](docs/README.md).
 
 ## Limites conhecidos
 
 - A bússola depende do magnetômetro: metal, ímã e capa magnética mudam a direção. O app avisa quando o campo foge do normal.
+- Decibéis, régua e capacidade da bateria são estimativas. As duas primeiras têm calibração no app.
+- Autoclicker e luz noturna pedem o serviço de acessibilidade, porque só ele pode tocar e desenhar sobre outros apps. O GRKit não lê a tela.
 - O nível precisa ser calibrado no aparelho, com duas leituras em meia volta, porque a câmera saliente inclina o celular na mesa.

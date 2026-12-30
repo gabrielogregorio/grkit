@@ -7,6 +7,8 @@ const CENTER = { x: 0, y: 0 };
 interface Dial {
   readonly heading: number;
   readonly target: number | null;
+  /** Where the sun is, when it is up and the position is known. */
+  readonly sun: number | null;
 }
 
 function drawTicks(pen: Pen, radius: number, heading: number, palette: Palette): void {
@@ -40,7 +42,7 @@ function drawHalfNeedle(pen: Pen, tip: number, color: string): void {
   );
 }
 
-export function drawDial(pen: Pen, { width, height }: Size, { heading, target }: Dial, palette: Palette): void {
+export function drawDial(pen: Pen, { width, height }: Size, { heading, target, sun }: Dial, palette: Palette): void {
   const radius = Math.min(width, height) / 2 - 14;
   pen.at({ x: width / 2, y: height / 2 }, () => {
     pen.circle(CENTER, radius, { fill: palette.panel, stroke: palette.line });
@@ -56,6 +58,9 @@ export function drawDial(pen: Pen, { width, height }: Size, { heading, target }:
         pen.line(tip, CENTER, palette.mark, 3);
         pen.circle(tip, 7, { fill: palette.mark });
       });
+    }
+    if (sun !== null) {
+      pen.at({ turn: sun - heading }, () => pen.circle({ x: 0, y: -radius + 72 }, 8, { fill: palette.warn }));
     }
     pen.polygon(
       [

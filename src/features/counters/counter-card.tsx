@@ -6,17 +6,21 @@ import type { Counter } from './settings';
 
 interface Props {
   readonly counter: Counter;
+  /** The one the volume keys count on. */
+  readonly selected: boolean;
   readonly onCount: (direction: 1 | -1) => void;
   readonly onEdit: () => void;
 }
 
-export function CounterCard({ counter, onCount, onEdit }: Props) {
+export function CounterCard({ counter, selected, onCount, onEdit }: Props) {
   const { palette } = useTheme();
   const goal = goalText(counter);
   const { name, value } = counter;
 
   return (
-    <View style={[styles.card, { backgroundColor: palette.panel }]}>
+    <View
+      style={[styles.card, { backgroundColor: palette.panel, borderColor: selected ? palette.accent : palette.panel }]}
+    >
       <View style={styles.header}>
         <Text style={[styles.name, { color: palette.ink }]}>{name}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={`Editar ${name}`} hitSlop={12} onPress={onEdit}>
@@ -55,7 +59,7 @@ export function CounterCard({ counter, onCount, onEdit }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 12, gap: 8, padding: 12 },
+  card: { borderRadius: 12, borderWidth: 2, gap: 8, padding: 12 },
   count: { alignItems: 'center', flex: 1, justifyContent: 'center' },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   more: { fontSize: 22 },

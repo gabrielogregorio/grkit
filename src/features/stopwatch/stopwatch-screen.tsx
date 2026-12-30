@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { FlatList, Share, StyleSheet, Text, View } from 'react-native';
 import { clockText } from '@/shared/format/clock-text';
+import { useVolumeKeys } from '@/shared/phone/use-volume-keys';
 import { useSetting } from '@/shared/settings/use-setting';
 import { useTheme } from '@/shared/theme/use-theme';
 import { Button } from '@/shared/ui/button';
@@ -26,11 +27,15 @@ export function StopwatchScreen() {
     setWatch(next(watch, Date.now()));
   };
 
+  useVolumeKeys((up) => change(up ? toggle : lapOrReset));
+
   return (
     <Screen fixed keepAwake>
       <Text style={[styles.clock, { color: palette.ink }]}>{clockText(elapsed, true)}</Text>
       <Text style={[styles.current, { color: palette.mute }]}>
-        {laps.length > 0 ? `volta ${laps.length + 1}: ${clockText(elapsed - (watch.laps.at(-1) ?? 0), true)}` : ' '}
+        {laps.length > 0
+          ? `volta ${laps.length + 1}: ${clockText(elapsed - (watch.laps.at(-1) ?? 0), true)}`
+          : 'volume + inicia e para, volume − marca volta'}
       </Text>
       <Row>
         <Button label={running || elapsed === 0 ? 'Volta' : 'Zerar'} onPress={() => change(lapOrReset)} />

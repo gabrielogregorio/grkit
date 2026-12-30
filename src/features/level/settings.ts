@@ -16,4 +16,5 @@ export const feedbackSetting = defineSetting('levelFeedback', z.boolean().catch(
 export const offsetsSetting = defineSetting(
   'levelOffsets',
   z.object({ x: z.number(), y: z.number(), edge: z.number() }).catch(NO_OFFSETS),
+  'calibration',
 );

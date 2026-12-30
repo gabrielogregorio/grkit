@@ -3,12 +3,14 @@ import {
   PaintStyle,
   Skia,
   StrokeCap,
+  StrokeJoin,
   TileMode,
   matchFont,
   type SkCanvas,
   type SkFont,
   type SkPaint,
 } from '@shopify/react-native-skia';
+import type { Point } from '@/shared/math/types';
 import type { Box, Gradient, Paint, Pen, TextStyle } from './pen';
 
 const fonts = new Map<string, SkFont>();
@@ -57,6 +59,16 @@ function strokePaint(color: string, width: number): SkPaint {
   return paint;
 }
 
+function lineThrough(points: readonly Point[], closed: boolean) {
+  const builder = Skia.PathBuilder.Make();
+  builder.addPoly([...points], closed);
+
+  return builder.build();
+}
+
+const ALIGNMENTS = { left: 0, center: 0.5, right: 1 };
+const DASHES = [6, 5];
+
 const roundedBox = ({ x, y, width, height, corner = 0 }: Box) =>
   Skia.RRectXY(Skia.XYWHRect(x, y, width, height), corner, corner);
 
@@ -84,19 +96,33 @@ export function createSkiaPen(canvas: SkCanvas): Pen {
     circle: (center, radius, paint) =>
       paintsOf(paint).forEach((ink) => canvas.drawCircle(center.x, center.y, radius, ink)),
     box: (box, paint) => paintsOf(paint).forEach((ink) => canvas.drawRRect(roundedBox(box), ink)),
-    polygon: (points, color) => {
-      const builder = Skia.PathBuilder.Make();
-      builder.addPoly([...points], true);
-      canvas.drawPath(builder.build(), fillPaint(color));
+    dashes: (from, to, color, width) => {
+      const paint = strokePaint(color, width);
+      paint.setPathEffect(Skia.PathEffect.MakeDash(DASHES, 0));
+      canvas.drawLine(from.x, from.y, to.x, to.y, paint);
     },
-    text: (content, center, style) => {
+    path: (points, color, width) => {
+      const paint = strokePaint(color, width);
+      paint.setStrokeJoin(StrokeJoin.Round);
+      canvas.drawPath(lineThrough(points, false), paint);
+    },
+    slice: ({ x, y }, radius, start, sweep, color) =>
+      canvas.drawArc(
+        Skia.XYWHRect(x - radius, y - radius, radius * 2, radius * 2),
+        start,
+        sweep,
+        true,
+        fillPaint(color),
+      ),
+    polygon: (points, color) => canvas.drawPath(lineThrough(points, true), fillPaint(color)),
+    text: (content, place, style) => {
       const font = fontOf(style);
       const { ascent, descent } = font.getMetrics();
       const { x, width } = font.measureText(content);
       canvas.drawText(
         content,
-        center.x - x - width / 2,
-        center.y - (ascent + descent) / 2,
+        place.x - x - width * ALIGNMENTS[style.align ?? 'center'],
+        place.y - (ascent + descent) / 2,
         fillPaint(style.color),
         font,
       );

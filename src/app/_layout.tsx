@@ -15,7 +15,10 @@ export default function RootLayout() {
           headerStyle: { backgroundColor: palette.background },
           headerTintColor: palette.ink,
         }}
-      />
+      >
+        {/* A widget pressed again returns to its tool, instead of piling up another one with its sensors on. */}
+        <Stack.Screen name="[tool]" dangerouslySingular />
+      </Stack>
     </>
   );
 }

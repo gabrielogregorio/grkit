@@ -7,3 +7,4 @@ Uma por arquivo, numeradas. Decisão trocada não é apagada: a nova cita a anti
 - [0003: validar na fronteira com Zod](0003-zod-at-the-boundary.md)
 - [0004: Expo e React Native](0004-expo-react-native.md) (troca a 0001 e a 0002)
 - [0005: uma pasta por ferramenta](0005-features.md)
+- [0006: um módulo nativo só para o hardware](0006-phone-module.md) (completa a 0004)

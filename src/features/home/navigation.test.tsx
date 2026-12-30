@@ -1,4 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import ToolRoute from '@/app/[tool]';
 import RootLayout from '@/app/_layout';
@@ -26,4 +27,12 @@ test('the theme button goes through the three themes', async () => {
   await fireEvent.press(screen.getByLabelText('Trocar tema. Agora: Tema do sistema'));
   await fireEvent.press(screen.getByLabelText('Trocar tema. Agora: Tema claro'));
   expect(themeSetting.read()).toBe('dark');
+});
+
+test('the same tool opened again from outside does not pile up', async () => {
+  await renderRouter(ROUTES);
+  await act(() => router.push('/converter'));
+  await act(() => router.push('/converter'));
+  await act(() => router.back());
+  expect(screen).toHavePathname('/');
 });
