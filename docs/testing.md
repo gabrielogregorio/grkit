@@ -29,11 +29,7 @@ Teste que só repete o código ou confere o próprio dublê não entra só para 
 | `check-quality.yml` | PR e `main` | tipos, ESLint, Prettier, versões do SDK, vulnerabilidades e regras do repositório |
 | `tests.yml` | PR e `main` | testes com cobertura mínima, testes do módulo Kotlin e APK |
 | `codeql-analysis.yml` | PR, `main` e toda segunda | análise de segurança de TypeScript e workflows |
-| `create-tag-and-release.yml` | PR aceito na `main` | cria a tag e publica o APK da versão de `package.json`, se ela ainda não saiu |
 
-## Publicar uma versão
+## Gerar uma versão
 
-1. Suba `version` em `package.json` e `versionCode` em `app.config.ts`.
-2. Abra o PR para a `main` e aceite com o CI verde.
-
-O Android só atualiza um app assinado com a mesma chave. Guarde a chave nos secrets `GRKIT_KEYSTORE_BASE64`, `GRKIT_KEYSTORE_PASSWORD` e `GRKIT_KEY_ALIAS`. Sem eles a versão não é publicada.
+O GitHub não publica versão. Suba `version` no `package.json` e `versionCode` no `app.config.ts`, gere o APK no computador e assine com a chave do app já instalado: o Android só atualiza um app assinado com a mesma chave. Guarde uma cópia dela fora do repositório.
