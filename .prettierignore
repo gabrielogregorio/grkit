@@ -1,0 +1,5 @@
+.expo/
+/android/
+coverage/
+pnpm-lock.yaml
+*.md

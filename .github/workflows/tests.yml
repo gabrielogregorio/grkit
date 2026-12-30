@@ -1,0 +1,53 @@
+name: Tests Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit and screen tests, with coverage
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node
+
+      - name: Tests
+        run: pnpm test:coverage --ci
+
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          jq -r '.total | "| | % |\n|---|---|\n| Lines | \(.lines.pct) |\n| Statements | \(.statements.pct) |\n| Functions | \(.functions.pct) |\n| Branches | \(.branches.pct) |"' coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+
+  kotlin:
+    name: Kotlin tests
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android
+
+      - name: Kotlin tests
+        env:
+          GRKIT_VARIANT: preview
+        run: |
+          pnpm exec expo prebuild --platform android --no-install
+          # Maven Central answers 429 to shared runners now and then: wait longer than the default before giving up.
+          cd android && ./gradlew --no-daemon -PreactNativeArchitectures=arm64-v8a \
+            -Dorg.gradle.internal.repository.max.tentatives=8 \
+            :phone:testDebugUnitTest
