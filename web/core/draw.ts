@@ -51,6 +51,25 @@ export function context2d(
   return context;
 }
 
+/** Starts a path with a rounded rectangle. `context.roundRect` needs WebView 99. */
+export function roundedPath(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  corner: number,
+): void {
+  const radius = Math.min(corner, width / 2, height / 2);
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.arcTo(x + width, y, x + width, y + height, radius);
+  context.arcTo(x + width, y + height, x, y + height, radius);
+  context.arcTo(x, y + height, x, y, radius);
+  context.arcTo(x, y, x + width, y, radius);
+  context.closePath();
+}
+
 export class Surface {
   readonly canvas: HTMLCanvasElement;
   readonly context: CanvasRenderingContext2D;

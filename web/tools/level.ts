@@ -1,7 +1,7 @@
 import { SENSOR, native } from '../core/native.ts';
 import { preferences } from '../core/settings.ts';
 import { button, format, h, segmented, setWindow, toggle, type Tool } from '../core/ui.ts';
-import { Surface, colors, line, text, type Palette } from '../core/draw.ts';
+import { Surface, colors, line, roundedPath, text, type Palette } from '../core/draw.ts';
 import { GRAVITY, Smoother, bubbleAngles, clamp, convertSlope, edgeAngles, type SlopeUnit } from '../core/math.ts';
 import { openCalibration } from '../core/calibration.ts';
 import type { Axes } from '../core/types.ts';
@@ -157,8 +157,7 @@ function drawStanding(
   const deviation = angles.deviation - offset;
   const { width, height } = dial;
   context.save();
-  context.beginPath();
-  context.roundRect(0, 0, width, height, 14);
+  roundedPath(context, 0, 0, width, height, 14);
   context.fillStyle = palette.panel;
   context.fill();
   context.clip();

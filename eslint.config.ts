@@ -38,6 +38,10 @@ export default defineConfig(
         { name: 'localStorage', message: 'Use preferences, de core/settings.ts: ele valida o que lê.' },
         { name: 'setInterval', message: 'Use life.every: ele para quando a tela fecha.' },
       ],
+      'no-restricted-properties': [
+        'error',
+        { property: 'roundRect', message: 'Use roundedPath, de core/draw.ts: a WebView 91 não tem roundRect.' },
+      ],
     },
   },
   {

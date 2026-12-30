@@ -1,5 +1,5 @@
 // Bubble level drawing: horizontal vial on top, vertical on the left, round one on the right.
-import { circle, colors, line, text, type Palette, type Surface } from './draw.ts';
+import { circle, colors, line, roundedPath, text, type Palette, type Surface } from './draw.ts';
 import { bubbleShift, type BubbleAngles } from './math.ts';
 import type { Point } from './types.ts';
 
@@ -99,8 +99,7 @@ function drawTube(
 ): void {
   const middle = y + VIAL / 2;
   const center = x + length / 2;
-  context.beginPath();
-  context.roundRect(x, y, length, VIAL, 14);
+  roundedPath(context, x, y, length, VIAL, 14);
   context.fillStyle = palette.panel;
   context.fill();
   const inset = 9;
@@ -109,8 +108,7 @@ function drawTube(
   liquid.addColorStop(0, LIQUID.edge);
   liquid.addColorStop(0.4, LIQUID.middle);
   liquid.addColorStop(1, LIQUID.edge);
-  context.beginPath();
-  context.roundRect(x + inset, y + inset, length - inset * 2, tube, tube / 2);
+  roundedPath(context, x + inset, y + inset, length - inset * 2, tube, tube / 2);
   context.fillStyle = liquid;
   context.fill();
   context.strokeStyle = level ? palette.ok : palette.line;
@@ -120,8 +118,7 @@ function drawTube(
   const half = BUBBLE + 6;
   const travel = length / 2 - inset - half - 4;
   const bubble = center + shift * travel;
-  context.beginPath();
-  context.roundRect(bubble - half, middle - 15, half * 2, 28, 14);
+  roundedPath(context, bubble - half, middle - 15, half * 2, 28, 14);
   context.fillStyle = LIQUID.bubble;
   context.fill();
   context.strokeStyle = LIQUID.mark;
