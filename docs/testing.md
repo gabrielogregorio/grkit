@@ -27,7 +27,7 @@ Teste que só repete o código ou confere o próprio dublê não entra só para 
 | Workflow | Quando | O que faz |
 |---|---|---|
 | `check-quality.yml` | PR e `main` | tipos, ESLint, Prettier, versões do SDK, vulnerabilidades e regras do repositório |
-| `tests.yml` | PR e `main` | testes com cobertura mínima, testes do módulo Kotlin e APK |
+| `tests.yml` | PR e `main` | testes com cobertura mínima e testes do módulo Kotlin |
 | `codeql-analysis.yml` | PR, `main` e toda segunda | análise de segurança de TypeScript e workflows |
 
 ## Gerar uma versão
