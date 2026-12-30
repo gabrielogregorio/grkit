@@ -8,7 +8,7 @@
 - O tipo de dado externo sai do schema com `z.infer`, nunca escrito à parte.
 - Função declarada tem tipo de retorno. Lista fixa de opções vira `as const`, e o tipo sai dela.
 - Item de lista pode não existir: trate o `undefined`.
-- `web/` só usa o que existe no ES2022, para funcionar em WebView mais antiga.
+- `web/` só usa o que existe no ES2021, para funcionar na WebView 91, que vem com o Android 12.
 
 ## Código
 

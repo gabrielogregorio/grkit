@@ -1,3 +1,4 @@
+import { last } from '../core/list.ts';
 import type { Satellite, Trip } from '../core/answers.ts';
 import { ensurePermission, native, phone } from '../core/native.ts';
 import { preferences } from '../core/settings.ts';
@@ -558,7 +559,7 @@ function drawTrack(surface: Surface, points: readonly TripPoint[]): void {
   context.lineWidth = 3;
   context.lineJoin = 'round';
   context.stroke();
-  const [start, end] = [placed.at(0), placed.at(-1)];
+  const [start, end] = [placed[0], last(placed)];
   if (start && end) {
     circle(context, start.x, start.y, 7, { fill: palette.ok });
     circle(context, end.x, end.y, 7, { fill: palette.ink });

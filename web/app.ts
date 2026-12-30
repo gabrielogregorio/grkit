@@ -1,3 +1,4 @@
+import { last } from './core/list.ts';
 import { errorMessage } from './core/errors.ts';
 import { phone } from './core/native.ts';
 import { preferences } from './core/settings.ts';
@@ -162,7 +163,7 @@ function mountHome(body: HTMLElement): void {
 }
 
 window.__back = () => {
-  const top = overlays.at(-1);
+  const top = last(overlays);
   if (top) {
     top.close();
 

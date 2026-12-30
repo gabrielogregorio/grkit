@@ -1,4 +1,5 @@
 // Seismograph math: filtering, event detection, intensity and a synthetic quake.
+import { last } from './list.ts';
 import type { Axes } from './types.ts';
 import { AXIS_ORDER, axesOf, mapAxes } from './vectors.ts';
 
@@ -204,10 +205,10 @@ export class Seismograph {
     this.event = null;
     this.before = [];
     if (event) {
-      const last = event.quietSince ?? event.samples.at(-1)?.time ?? event.started;
+      const end = event.quietSince ?? last(event.samples)?.time ?? event.started;
       this.onevent?.({
         time: event.started,
-        duration: Math.max(0.1, last - event.started),
+        duration: Math.max(0.1, end - event.started),
         peak: event.peak,
         frequency: dominant(event.samples),
         samples: event.samples,

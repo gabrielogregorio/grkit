@@ -1,6 +1,7 @@
 {
   "extends": "./web/tsconfig.json",
   "compilerOptions": {
+    "lib": ["es2022", "dom", "dom.iterable"],
     "types": ["node"]
   },
   "include": ["*.ts", "tests/**/*.ts", "scripts/**/*.ts"]

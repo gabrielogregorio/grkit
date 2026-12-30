@@ -4,10 +4,15 @@ import { z } from 'zod';
 
 const Pages = z.tuple([z.object({ webSocketDebuggerUrl: z.string() })]).rest(z.unknown());
 const Failure = z.object({ text: z.string(), exception: z.object({ description: z.string().optional() }).optional() });
+// "value" is missing when the function returns nothing.
 const Answer = z.object({
   id: z.number(),
-  result: z.object({ result: z.object({ value: z.unknown() }).optional(), exceptionDetails: Failure.optional() }),
+  result: z.object({
+    result: z.object({ value: z.unknown().optional() }).optional(),
+    exceptionDetails: Failure.optional(),
+  }),
 });
+const Refused = z.object({ id: z.number(), error: z.object({ message: z.string() }) });
 const Thrown = z.object({
   method: z.literal('Runtime.exceptionThrown'),
   params: z.object({ exceptionDetails: Failure }),
@@ -16,11 +21,14 @@ const Logged = z.object({
   method: z.literal('Runtime.consoleAPICalled'),
   params: z.object({
     type: z.literal('error'),
-    args: z.array(z.object({ description: z.string().optional(), value: z.unknown() })),
+    args: z.array(z.object({ description: z.string().optional(), value: z.unknown().optional() })),
   }),
 });
-const Message = z.union([Answer, Thrown, Logged]);
-type Answer = z.infer<typeof Answer>;
+const Message = z.union([Answer, Refused, Thrown, Logged]);
+type Reply = z.infer<typeof Answer> | z.infer<typeof Refused>;
+type Result = z.infer<typeof Answer>['result'];
+
+const ANSWER_SECONDS = 20;
 
 export function adb(...parts: readonly string[]): string {
   return execFileSync('adb', parts, { encoding: 'utf8' }).trim();
@@ -32,7 +40,7 @@ export class WebViewPage {
   /** Script errors and console errors since the list was last emptied. */
   readonly problems: string[] = [];
   private readonly socket: WebSocket;
-  private readonly waiting = new Map<number, (answer: Answer) => void>();
+  private readonly waiting = new Map<number, (reply: Reply) => void>();
   private counter = 0;
 
   private constructor(socket: WebSocket) {
@@ -56,8 +64,14 @@ export class WebViewPage {
   }
 
   private receive(text: string): void {
-    const { data: message } = Message.safeParse(JSON.parse(text));
+    const raw: unknown = JSON.parse(text);
+    const { data: message } = Message.safeParse(raw);
     if (!message) {
+      // Other events of the debugger are not used, but an answer in an unknown shape must not leave the test waiting.
+      if (typeof raw === 'object' && raw !== null && 'id' in raw) {
+        this.problems.push(`answer not understood: ${text.slice(0, 200)}`);
+      }
+
       return;
     }
     if ('id' in message) {
@@ -70,11 +84,23 @@ export class WebViewPage {
     }
   }
 
-  send(method: string, params: Readonly<Record<string, unknown>> = {}): Promise<Answer['result']> {
-    return new Promise((resolve) => {
+  send(method: string, params: Readonly<Record<string, unknown>> = {}): Promise<Result> {
+    return new Promise((resolve, reject) => {
       this.counter += 1;
-      this.waiting.set(this.counter, ({ result }) => resolve(result));
-      this.socket.send(JSON.stringify({ id: this.counter, method, params }));
+      const id = this.counter;
+      const limit = setTimeout(() => {
+        this.waiting.delete(id);
+        reject(new Error(`no answer to ${method} in ${ANSWER_SECONDS} s`));
+      }, ANSWER_SECONDS * 1000);
+      this.waiting.set(id, (reply) => {
+        clearTimeout(limit);
+        if ('error' in reply) {
+          reject(new Error(`${method}: ${reply.error.message}`));
+        } else {
+          resolve(reply.result);
+        }
+      });
+      this.socket.send(JSON.stringify({ id, method, params }));
     });
   }
 

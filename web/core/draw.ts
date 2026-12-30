@@ -1,4 +1,5 @@
 // Canvas helpers shared by the dials and charts.
+import { last } from './list.ts';
 import { format, h } from './ui.ts';
 import type { Point, Vector } from './types.ts';
 import { at } from './vectors.ts';
@@ -177,7 +178,7 @@ export class Chart {
   }
 
   add(time: number, values: Vector): void {
-    if (time < (this.points.at(-1)?.time ?? time)) {
+    if (time < (last(this.points)?.time ?? time)) {
       this.points = [];
     }
     this.points.push({ time, values });
@@ -190,7 +191,7 @@ export class Chart {
     const context = this.surface.begin();
     const { width, height } = this.surface;
     const palette = colors();
-    const end = this.points.at(-1)?.time;
+    const end = last(this.points)?.time;
     if (end === undefined || this.points.length < 2) {
       text(context, 'Aguardando leitura', width / 2, height / 2, { color: palette.mute });
 

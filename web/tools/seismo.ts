@@ -1,3 +1,4 @@
+import { last } from '../core/list.ts';
 import { SENSOR, native } from '../core/native.ts';
 import { preferences, quakeData, type Quake } from '../core/settings.ts';
 import {
@@ -146,7 +147,7 @@ export const seismoTool: Tool = {
     const addToDrum = ({ time, value }: Shake): void => {
       const wall = time + clock;
       const minute = Math.floor(wall / 60);
-      let row = rows.at(-1);
+      let row = last(rows);
       if (row?.minute !== minute) {
         row = {
           minute,

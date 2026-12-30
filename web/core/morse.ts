@@ -1,4 +1,5 @@
 // Morse code: text to timings, and timings of unknown speed back to text.
+import { last } from './list.ts';
 import { powerSpectrum } from './math.ts';
 import type { Axes } from './types.ts';
 import { AXIS_ORDER, at } from './vectors.ts';
@@ -139,7 +140,7 @@ export function toSteps(words: readonly Word[]): Step[] {
 function clean(items: readonly Span[]): Span[] {
   const result: Span[] = [];
   for (const { on, ms } of items) {
-    const previous = result.at(-1);
+    const previous = last(result);
     if (previous && (previous.on === on || ms < GLITCH_MS)) {
       previous.ms += ms;
     } else if (previous || on) {
@@ -232,7 +233,7 @@ export class MorseReader {
       this.unit = estimateUnit(clean(this.items), this.hint);
     }
     // Long messages: what ends in a word gap is settled, so a change of speed does not rewrite it.
-    if (on && this.items.length > WINDOW_ITEMS && (this.items.at(-1)?.ms ?? 0) > this.unit * 5) {
+    if (on && this.items.length > WINDOW_ITEMS && (last(this.items)?.ms ?? 0) > this.unit * 5) {
       this.done += translate(clean(this.items), this.unit).text;
       this.hint = this.unit;
       this.items = [];

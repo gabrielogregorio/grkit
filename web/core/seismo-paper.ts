@@ -1,4 +1,5 @@
 // The look of the paper seismograph: cream paper, red grid, ink trace and the needle.
+import { last } from './list.ts';
 import { circle, line, polyline, text, type Surface } from './draw.ts';
 import { clamp } from './math.ts';
 import { RATE, intensity, type Shake } from './seismo.ts';
@@ -68,7 +69,7 @@ export function drawNeedle(
   const { width, height } = surface;
   const pen = width - 74;
   const middle = height / 2;
-  const newest = Math.round((samples.at(-1)?.time ?? 0) * RATE);
+  const newest = Math.round((last(samples)?.time ?? 0) * RATE);
   const second = pen / seconds;
   context.save();
   context.beginPath();
@@ -101,8 +102,8 @@ export function drawNeedle(
     scale: limit / span,
     limit,
   });
-  const last = visible.at(-1)?.value[axis] ?? 0;
-  const tip = middle - clamp((last * limit) / span, -limit, limit);
+  const newestValue = last(visible)?.value[axis] ?? 0;
+  const tip = middle - clamp((newestValue * limit) / span, -limit, limit);
   line(context, width - 8, middle, pen, tip, PAPER.arm, 4);
   circle(context, width - 8, middle, 11, { fill: PAPER.arm });
   circle(context, pen, tip, 4.5, { fill: PAPER.ink });

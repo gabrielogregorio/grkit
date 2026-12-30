@@ -7,7 +7,7 @@ await build({
   bundle: true,
   format: 'esm',
   // Android 12 ships with about this WebView. Older phones update it through the store.
-  target: 'chrome92',
+  target: 'chrome91',
   minify: true,
   sourcemap: process.argv.includes('--debug') ? 'inline' : false,
   logLevel: 'info',
