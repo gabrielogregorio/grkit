@@ -15,9 +15,11 @@ onlyBuiltDependencies:
 ignoredBuiltDependencies:
   - lefthook
 
-# domutils: só roda em SVG com CSS, que o app não usa. parse5: só tipos do ambiente de teste.
+# domutils: só roda em SVG com CSS, que o app não usa. parse5: só tipos do ambiente de teste. node-forge: só no Expo CLI, não vai no app.
 auditConfig:
   ignoreGhsas:
     - GHSA-42h4-gpjh-8xhf # domutils
     - GHSA-67qx-9g9r-35qr # domutils
     - GHSA-wp8c-jm64-5g84 # parse5
+    - GHSA-9qhm-wq3j-j774 # node-forge
+    - GHSA-6jp5-wpxx-g65c # node-forge
