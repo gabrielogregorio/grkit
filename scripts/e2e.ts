@@ -100,6 +100,24 @@ async function onPhone(test: () => Promise<void>) {
 
   return undefined;
 }
+/** How many cameras Android has: some emulators come with only one. */
+function installedCameras() {
+  const count = /Number of camera devices: (\d+)/.exec(adb('shell', 'dumpsys', 'media.camera'))?.[1];
+  if (!count) {
+    throw new Error('Android did not say how many cameras it has');
+  }
+
+  return Number(count);
+}
+
+/** Text of the button that changes the camera, or null while it is hidden. */
+const cameraButton = () =>
+  page.run(
+    () =>
+      [...document.querySelectorAll('button')].find(
+        (button) => button.textContent.startsWith('Câmera:') && button.offsetParent !== null,
+      )?.textContent ?? null,
+  );
 const tapPlan = () => page.run(() => window.GRNative?.tapPlan() ?? '{}');
 
 const tests: Readonly<Record<string, Test>> = {
@@ -155,23 +173,38 @@ const tests: Readonly<Record<string, Test>> = {
     check(quake.peak > 1 && quake.peak < 5, `peak ${quake.peak}`);
   },
   'code reader opens each camera': async () => {
-    await open('scanner');
+    const installed = installedCameras();
+    const wanted = Math.min(installed, real ? 3 : 2);
     const names = new Set<string>();
-    for (let i = 0; i < 3; i += 1) {
+    await open('scanner');
+    for (let i = 0; i < Math.max(wanted, 1); i += 1) {
       await eventually('picture', 15, () =>
         page.run(() => document.querySelector<HTMLElement>('.scanner')?.dataset.camera === 'live'),
       );
-      names.add(
-        await page.run(
-          () =>
-            [...document.querySelectorAll('button')].find((button) => button.textContent.startsWith('Câmera:'))
-              ?.textContent ?? '',
-        ),
-      );
+      const name = await cameraButton();
+      if (name === null) {
+        break;
+      }
+      names.add(name);
       await press('Câmera:');
       await pause(300);
     }
-    check(names.size >= (real ? 3 : 2), `cameras: ${[...names].join(', ')}`);
+    if (wanted < 2) {
+      check(names.size === 0, 'offers to change the only camera');
+
+      return 'this device has one camera';
+    }
+    const seen = await page.run(async () =>
+      (await navigator.mediaDevices.enumerateDevices())
+        .filter((device) => device.kind === 'videoinput')
+        .map((device) => device.label),
+    );
+    check(
+      names.size >= wanted,
+      `Android has ${installed} cameras, the page sees ${JSON.stringify(seen)}, the reader offered: ${[...names].join(', ')}`,
+    );
+
+    return undefined;
   },
   'sound meter hears the room': () =>
     onPhone(async () => {
