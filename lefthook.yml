@@ -1,0 +1,16 @@
+pre-commit:
+  parallel: true
+  commands:
+    types:
+      glob: '*.ts'
+      run: pnpm typecheck
+    lint:
+      glob: '*.ts'
+      run: pnpm exec eslint --max-warnings 0 {staged_files}
+    format:
+      glob: '*.{ts,json,yml,yaml}'
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+    tests:
+      glob: '*.ts'
+      run: pnpm test

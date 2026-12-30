@@ -1,0 +1,12 @@
+# Recusa versão publicada há menos de 3 dias: pacote comprometido costuma ser despublicado nesse intervalo.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude: []
+
+# O pnpm só roda script de instalação de quem está nesta lista.
+onlyBuiltDependencies:
+  - esbuild
+ignoredBuiltDependencies:
+  - lefthook
+
+# Recusa instalar com Node fora do "engines" do package.json.
+engineStrict: true

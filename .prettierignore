@@ -1,0 +1,7 @@
+assets/
+build/
+libs/
+res/
+src/
+pnpm-lock.yaml
+*.md
